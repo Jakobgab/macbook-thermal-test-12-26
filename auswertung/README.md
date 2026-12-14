@@ -14,7 +14,7 @@ Ergebnis: Das Windows-Throttle-Symptom ist unter macOS vollstaendig reproduziert
 
 ## Kernaussagen
 
-- T1 (mprime Small FFTs, Turbo aus, Luefter max): CPU-Die parkt 13 min bei 97-101 C bei 40 W; 24 Messpunkte ueber TjMAX; R = 1,89 K/W (Referenz gesund: 0,6-1,2 K/W).
+- T1 (mprime Small FFTs, Turbo aus, Luefter max): CPU-Die parkt 13 min bei 97-101 C bei 40 W; 24 Messpunkte ueber TjMAX; R = 1,89 K/W; gesundes Vergleichsgeraet ca. 0,9-1,2 K/W (hergeleitet, Belege im Bericht).
 - T2 (mprime + FurMark): Klemm-Ausloeser bei 101,5 C CPU-Die / 85 C GPU-Die, danach SMC-Plimit-Treppe (1 -> 38), Takt 2.300 -> 1.000-1.700 MHz, Package 43,6 -> 10-20 W, GPU-Die max 95 C.
 - 0 PROCHOT in beiden Tests: Klemmung laeuft ueber die SMC-Plattform-Limit-Schicht, identisch zu Windows (Protokolle 3/4/5). Treiber-/OS-These damit widerlegt.
 - Detaillierte Zahlen, Tabellen, Abnahmekriterien nach Repaste: siehe `bericht.html`.
@@ -30,3 +30,5 @@ python3 skripte/build_report.py # bericht.html (PNGs eingebettet)
 
 Annahme Raumtemperatur 22 C (wie Windows-Protokoll 4/5). powermetrics-Paketleistung ist
 energiemodellbasiert, absolute R-Werte nur innerhalb derselben Messkette vergleichbar.
+Quellen fuer alle Vergleichswerte (Intel ARK, AppleInsider-Dauertest am gesunden Geraet,
+Electronics Cooling zu Pump-out, Honeywell PTM7950-Datenblatt, Apple-Doku): bericht.html, Kapitel Quellen.
