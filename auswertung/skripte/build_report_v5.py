@@ -18,9 +18,9 @@ def ascii_safe(s):
 
 cap1 = ('Abbildung 1: T1, Zeitreihen der gemessenen Größen. (a) CPU-Die-Temperatur mit TjMAX-Referenzlinie, '
         '(b) CPU-Takt mit Basistakt-Referenzlinie und Beginn der Plimit-Drosselung, (c) Paketleistung mit TDP-Referenzlinie. '
-        'Gestrichelte Senkrechte: Lastbeginn bzw. Ereigniszeitpunkte. Rohdaten: 551 Proben, 2-s-Raster.')
+        'Gepunktete Senkrechte: Lastbeginn und Lastende; dazu Ereigniszeitpunkte (Plimit- bzw. Drosselbeginn). Rohdaten: 551 Proben, 2-s-Raster.')
 cap2 = ('Abbildung 2: T2, Zeitreihen der gemessenen Größen. (a) CPU- und GPU-Die-Temperatur, (b) CPU-Takt mit Drosselbeginn, '
-        '(c) Paketleistung. Senkrechte gestrichelte Linie in allen Panels: Drosselbeginn nach ' + d(T2['clamp_after_s'], 0) + ' s. '
+        '(c) Paketleistung. Senkrechte Linien in allen Panels: Lastbeginn, Lastende und Drosselbeginn nach ' + d(T2['clamp_after_s'], 0) + ' s. '
         'Rohdaten: 546 Proben, 2-s-Raster.')
 cap3 = ('Abbildung 3: Abgeleiteter Wärmewiderstand R. Punkte: Median; dunkle Fehlerbalken: Interquartilsabstand (p25-p75); '
         'helle Balken: Sensitivität auf die angenommene Umgebungstemperatur T_amb = 18-26 \u00b0C. Graues Band mit gestrichelter Linie: '
