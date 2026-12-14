@@ -104,7 +104,7 @@ ax.errorbar(xs, med, yerr=[[m-p for m,p in zip(med,p25)], [p-m for m,p in zip(me
             fmt='o', color=C_FREQ, ecolor=C_FREQ, capsize=4, lw=1.4, label='Median, Fehlerbalken = IQR (p25-p75)')
 ax.errorbar(xs, med, yerr=[[m-r for m,r in zip(med,r26)], [r-m for m,r in zip(med,r18)]],
             fmt='none', ecolor='#9ecae1', elinewidth=6, capsize=6, alpha=0.6, label='Sensitivität T_amb = 18-26 °C (angenommen)')
-# TDP-Obergrenze als Band ueber Tamb 18-26
+# TDP-Obergrenze als Band über Tamb 18-26
 for tamb in (18, 26):
     pass
 b18 = (100-18)/45; b26 = (100-26)/45

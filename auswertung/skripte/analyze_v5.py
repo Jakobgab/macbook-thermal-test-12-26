@@ -10,7 +10,7 @@ def load_window(rows):
     return idx[0], idx[-1]
 
 def clamp_onset(load, rows0):
-    # erste Probe, ab der der Takt fuer mind. 5 aufeinanderfolgende Proben < 2000 MHz bleibt
+    # erste Probe, ab der der Takt für mind. 5 aufeinanderfolgende Proben < 2000 MHz bleibt
     n = len(load)
     for i in range(n-5):
         if all(load[i+j]['cpu_freq'] < 2000 for j in range(5)):
@@ -74,7 +74,7 @@ for name in ('T1','T2'):
         o['trig_T'] = trig['cpu_die']; o['trig_P'] = round(trig['pkg_power'],2)
         o['trig_gpuT'] = trig.get('gpu_die'); o['trig_freq'] = round(trig['cpu_freq'],0)
         o['n_post'] = len(post)
-    # Tamb-Sensitivitaet von R (nur pre-clamp)
+    # Tamb-Sensitivität von R (nur pre-clamp)
     o['R_vs_Tamb'] = {t: round(st.median([(r['cpu_die']-t)/r['pkg_power'] for r in pre if r['pkg_power']>15]),3) for t in (18,20,22,24,26)}
     out[name] = o
 
