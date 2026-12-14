@@ -130,6 +130,7 @@ pre {{ background:#f4f5f7; padding:10px 12px; border-radius:6px; font-size:12.5p
 <h2>5. Einordnung: Spezifikationsgrenze und externes Referenzgerät</h2>
 <p><span class="tag tag-a">ABGELEITET</span><b>Spezifikationsgrenze (Intel<sup>[1]</sup>):</b> TDP = 45 W bedeutet, dass die Kühlung bei 45 W die Die-Temperatur unterhalb TjMAX = 100 &deg;C halten muss. Daraus folgt die Obergrenze R<sub>TDP</sub> = (100 &minus; T<sub>amb</sub>) / 45 W = <b>1,73 K/W bei T<sub>amb</sub> = 22 &deg;C</b> (Band 1,64-1,82 K/W für T<sub>amb</sub> 18-26 &deg;C). Folgerung: Bei R &le; 1,73 K/W wäre die Die-Temperatur bei der gemessenen Last von 40 W höchstens 22 + 1,73 &middot; 40 = <b>91,3 &deg;C</b>. Gemessen: Median 97,96 &deg;C. Der gemessene R-Wert (1,89 K/W, bzw. 1,79-1,99 K/W über das gesamte T<sub>amb</sub>-Band) liegt <b>in jedem Fall über</b> der TDP-Obergrenze (Abbildung 3).</p>
 <p><span class="tag tag-m">EXTERN, DIREKT GEMESSEN</span><b>Referenzgerät (AppleInsider<sup>[2]</sup>, publizierte Messwerte, hier nur übernommen, nicht umgerechnet):</b> Am gesunden MacBook Pro 16 Zoll (2019) mit demselben i9-9880H hielt die CPU bei zehn aufeinanderfolgenden Cinebench-R20-Durchläufen dauerhaft <b>3,19 GHz</b> (über dem Basistakt) und pendelte sich bei ca. <b>96 &deg;C</b> ein; die Lüfter wurden ab ca. 90 &deg;C hörbar. Die damalige Paketleistung wird in der Quelle nicht angegeben, daher wird <b>kein R-Wert für das Referenzgerät abgeleitet</b>. Vergleich auf Basis der berichteten Werte: Das Referenzgerät hält eine höhere Taktrate (3,19 GHz) bei ca. 96 &deg;C; dieses Gerät erreicht bei niedrigerem Takt (Median 2.200 MHz gegenüber begrenzten 2.300 MHz) und 40 W Paketleistung bereits 98 &deg;C Median und 101 &deg;C Maximum.</p>
+<p class="sub"><b>Gültigkeitsbereich des externen Vergleichs:</b> Der Referenzwert gilt nur für reine CPU-Last (Cinebench = CPU-only), genau wie unser T1. Für die kombinierte Last T2 (CPU+GPU) wird keine externe Referenz behauptet; der T2-Befund beruht auf den gemessenen Größen (Abschnitt 3), dem abgeleiteten R und der TDP-Grenze (Abschnitt 4) sowie dem qualitativen Cross-OS-Vergleich (Abschnitt 7).</p>
 
 <h2>6. Zusammenfassung der Befunde</h2>
 <ul>
@@ -167,6 +168,7 @@ pre {{ background:#f4f5f7; padding:10px 12px; border-radius:6px; font-size:12.5p
 <li>Paketleistung von powermetrics ist energiemodellbasiert; absolute R-Werte nur innerhalb derselben Messkette vergleichbar.</li>
 <li>n = 1 Gerät, je Szenario ein Lauf (keine Replikate); 2-s-Abtastrate; Lastfenster und Drosselbeginn sind dokumentierte Heuristiken.</li>
 <li>Cross-OS-Vergleich nur qualitativ (verschiedene Messketten).</li>
+<li>Der externe Referenzwert (AppleInsider) deckt nur reine CPU-Last ab; für kombinierte CPU+GPU-Last (T2) existiert keine publizierte Referenz für dieses Modell.</li>
 <li>R ist ein Die-zu-Umgebungs-Widerstand auf 2-s-Probenbasis; der langsamere Kühlkörper-Anteil ist in der Dynamik der Zeitreihen sichtbar, nicht in R.</li>
 </ul>
 
