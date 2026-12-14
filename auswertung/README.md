@@ -1,34 +1,41 @@
-# Auswertung: macOS-Testbatterie (14.12.2026)
+# Auswertung: macOS-Testbatterie (14.12.2026), Version 5 (wissenschaftliche Aufbereitung)
 
 Auswertung der beiden macOS-powermetrics-Logs (T1 CPU-only, T2 Kombo) aus dem Repo-Root.
-Ergebnis: Das Windows-Throttle-Symptom ist unter macOS vollstaendig reproduziert, Cross-OS-Beweis erbracht.
+Struktur: Abschnitt 3 = ausschliesslich gemessene Werte, Abschnitt 4 = abgeleitete Groessen
+(R) mit expliziten Annahmen und Sensitivitaet, Abschnitt 8 = Hypothesen, Abschnitt 9 =
+falsifizierbare Vorhersagen fuer den Repaste-Test, Abschnitt 10 = Limitationen.
 
 ## Dateien
 
 | Datei | Inhalt |
 |---|---|
-| `bericht.html` | Vollstaendiger Bericht mit 4 eingebetteten Grafiken (oeffnen und lesen, keine weiteren Dateien noetig) |
+| `bericht.html` | Vollstaendiger Bericht, 3 Grafiken eingebettet (selbststaendig lesbar) |
 | `2026-12-14_mac_T1_samples.csv` | Geparste Zeitreihe T1 (551 Messzyklen, 2-s-Raster) |
 | `2026-12-14_mac_T2_samples.csv` | Geparste Zeitreihe T2 (546 Messzyklen, 2-s-Raster) |
-| `skripte/` | Reproduktion: `parse.py` (Logs -> samples.json), `analyze.py` (Kennzahlen), `charts.py` (Grafiken + CSVs), `build_report.py` (bericht.html) |
+| `skripte/` | Reproduktion: `parse.py`, `analyze_v5.py` (stats_v5.json), `charts_v5.py` (Abb. 1-3), `build_report_v5.py` |
 
-## Kernaussagen
+## Kernbefunde (roh gemessen)
 
-- T1 (mprime Small FFTs, Turbo aus, Luefter max): CPU-Die parkt 13 min bei 97-101 C bei 40 W; 24 Messpunkte ueber TjMAX; R = 1,89 K/W; gesundes Vergleichsgeraet ca. 0,9-1,2 K/W (hergeleitet, Belege im Bericht).
-- T2 (mprime + FurMark): Klemm-Ausloeser bei 101,5 C CPU-Die / 85 C GPU-Die, danach SMC-Plimit-Treppe (1 -> 38), Takt 2.300 -> 1.000-1.700 MHz, Package 43,6 -> 10-20 W, GPU-Die max 95 C.
-- 0 PROCHOT in beiden Tests: Klemmung laeuft ueber die SMC-Plattform-Limit-Schicht, identisch zu Windows (Protokolle 3/4/5). Treiber-/OS-These damit widerlegt.
-- Detaillierte Zahlen, Tabellen, Abnahmekriterien nach Repaste: siehe `bericht.html`.
+- T1 (mprime Small FFTs, Takt fix 2.300 MHz, Luefter max): CPU-Die Median 97,96 C, Max 101,07 C,
+  24 Proben ueber TjMAX, 13,0 min >= 97 C, Paketleistung Median 40,17 W, Luefter 5.481 U/min, 0 PROCHOT.
+- T2 (mprime + FurMark): Klemmung nach 48 s (Ausloeser 101,03 C CPU-Die / 87 C GPU-Die / 36,87 W),
+  danach Takt 1.000-1.700 MHz, Paket 15-21 W, GPU-Die max 95 C, 0 PROCHOT.
+- Abgeleitet: R = 1,891 K/W (IQR 1,767-1,926, T1 ungeklemmt) bzw. 1,624 K/W (T2 vor Klemmung);
+  Obergrenze aus der Intel-TDP-Definition: R_TDP = (100 - T_amb)/45 = 1,73 K/W bei T_amb = 22 C.
+  R liegt fuer jede angenommene Raumtemperatur von 18-26 C oberhalb dieser Grenze.
+  T_amb wurde nicht gemessen (Annahme 22 C, Sensitivitaet im Bericht Abschnitt 4).
+- Cross-OS (qualitativ, andere Messkette): gleiches Symptom unter Windows, ebenfalls 0 PROCHOT.
 
 ## Reproduktion
 
 ```bash
-python3 skripte/parse.py        # liest die Original-Logs, schreibt samples.json
-python3 skripte/analyze.py      # Kennzahlen, schreibt stats.json
-python3 skripte/charts.py       # 4 PNGs + geparste CSVs
-python3 skripte/build_report.py # bericht.html (PNGs eingebettet)
+python3 skripte/parse.py          # Original-Logs -> samples.json
+python3 skripte/analyze_v5.py     # Kennzahlen -> stats_v5.json
+python3 skripte/charts_v5.py      # Abbildungen 1-3 (300 dpi, Okabe-Ito, Panels a-c)
+python3 skripte/build_report_v5.py # bericht.html (Grafiken eingebettet)
 ```
 
-Annahme Raumtemperatur 22 C (wie Windows-Protokoll 4/5). powermetrics-Paketleistung ist
-energiemodellbasiert, absolute R-Werte nur innerhalb derselben Messkette vergleichbar.
-Quellen fuer alle Vergleichswerte (Intel ARK, AppleInsider-Dauertest am gesunden Geraet,
-Electronics Cooling zu Pump-out, Honeywell PTM7950-Datenblatt, Apple-Doku): bericht.html, Kapitel Quellen.
+Hinweise: powermetrics-Paketleistung ist energiemodellbasiert, daher sind absolute R-Werte
+nur innerhalb derselben Messkette vergleichbar (Windows-R aus der HWiNFO-Kette wird im
+Bericht deshalb nicht quantitativ verglichen). Raumtemperatur beim naechsten Test mit
+Thermometer messen und in analyze_v5.py als ROOM eintragen.
