@@ -12,6 +12,11 @@ def img(fig, cap):
 def d(x, n=2):
     return f'{x:.{n}f}'.replace('.', ',')
 
+def rlast(v):
+    if v is None:
+        return 'n. a. (in den letzten 5 min durchgehend gedrosselt: keine Probe mit P &gt; 15 W und Takt &ge; 2.000 MHz)'
+    return d(v, 3) + ' K/W'
+
 def ascii_safe(s):
     return ''.join(c if ord(c) < 128 else f'&#{ord(c)};' for c in s)
 
@@ -70,9 +75,9 @@ pre {{ background:#f4f5f7; padding:10px 12px; border-radius:6px; font-size:12.5p
 <tr><td>Betriebssystem</td><td>macOS, Test am 14.12.2026; zum Vergleich Windows-Messungen vom 12./13.12.2026 (andere Messkette, siehe Abschnitt 7)</td></tr>
 <tr><td>Messung</td><td><code>sudo powermetrics --samplers cpu_power,smc,thermal,battery -i 2000</code>, Abtastrate 2 s<sup>[7]</sup>; ausgewertete Felder: CPU/GPU-Die-Temperatur, Paketleistung, CPU-Takt, Lüfterdrehzahl, CPU-Plimit, PROCHOT-Zähler, thermische Druckstufe<sup>[5][6]</sup></td></tr>
 <tr><td>Konfiguration</td><td>Turbo deaktiviert, Takt auf 2.300 MHz begrenzt; Lüfter manuell auf Maximum; Netzteil direkt angeschlossen; Kaltstart</td></tr>
-<tr><td>T1 (16,5 min)</td><td>Reine CPU-Last: Prime95, Small FFTs (letzte Version, Worker = Kerne)</td></tr>
-<tr><td>T2 (5,8 min)</td><td>CPU + GPU gleichzeitig: Prime95 Small FFTs + FurMark Burn-in</td></tr>
-<tr><td>Lastfenster (heuristisch)</td><td>Beginn/Ende der Last: erste/letzte Probe mit Cores Active &gt; 90 % oder Paketleistung &gt; 20 W</td></tr>
+<tr><td>T1 ({d(T1['dur_min'], 1)} min)</td><td>Reine CPU-Last: Prime95, Small FFTs (letzte Version, Worker = Kerne)</td></tr>
+<tr><td>T2 ({d(T2['dur_min'], 1)} min)</td><td>CPU + GPU gleichzeitig: Prime95 Small FFTs + FurMark Burn-in</td></tr>
+<tr><td>Lastfenster (heuristisch)</td><td>Beginn/Ende der Last: erste/letzte Probe mit Paketleistung &gt; 8 W oder Cores Active &gt; 60 %. Schwelle so gewählt, dass das gedrosselte Plateau (9-16 W, 61-100 % Kerne) vollständig erfasst wird; Idle-Pegel liegt bei &le; 4,1 W und &le; 51 % Kernen</td></tr>
 <tr><td>Drosselbeginn (heuristisch)</td><td>Erste Probe, ab der der CPU-Takt für mindestens 5 aufeinanderfolgende Proben &lt; 2.000 MHz bleibt</td></tr>
 <tr><td>Wärmewiderstand R</td><td>Pro Probe: R = (T<sub>Die</sub> &minus; T<sub>amb</sub>) / P<sub>Paket</sub>, nur ungedrosselte Proben mit P &gt; 15 W. T<sub>amb</sub> wurde <b>nicht gemessen</b>, sondern zu 22 &deg;C angenommen (Wert der Windows-Messungen am selben Tag); Sensitivität siehe Abschnitt 4</td></tr>
 </table>
@@ -85,7 +90,7 @@ pre {{ background:#f4f5f7; padding:10px 12px; border-radius:6px; font-size:12.5p
 {img('v5_fig1_t1.png', cap1)}
 <table>
 <tr><th>Gemessene Größe (T1, Lastphase)</th><th class="n">Wert</th></tr>
-<tr><td>Zeitraum der Last</td><td class="n">{T1['start']} bis {T1['end']} Uhr ({T1['dur_min']} min, {T1['n_load']} Proben)</td></tr>
+<tr><td>Zeitraum der Last</td><td class="n">{T1['start']} bis {T1['end']} Uhr ({d(T1['dur_min'], 1)} min, {T1['n_load']} Proben)</td></tr>
 <tr><td>CPU-Die-Temperatur, Median / Maximum</td><td class="n">{d(T1['T_die_med'], 2)} &deg;C / {d(T1['T_die_max'], 2)} &deg;C</td></tr>
 <tr><td>Proben über TjMAX = 100 &deg;C</td><td class="n">{T1['n_over_TjMAX']} Stück</td></tr>
 <tr><td>Zeit mit T &ge; 97 &deg;C</td><td class="n">{T1['min_ge_97']} min</td></tr>
@@ -102,12 +107,12 @@ pre {{ background:#f4f5f7; padding:10px 12px; border-radius:6px; font-size:12.5p
 {img('v5_fig2_t2.png', cap2)}
 <table>
 <tr><th>Gemessene Größe (T2)</th><th class="n">Wert</th></tr>
-<tr><td>Zeitraum der Last</td><td class="n">{T2['start']} bis {T2['end']} Uhr ({T2['dur_min']} min, {T2['n_load']} Proben)</td></tr>
+<tr><td>Zeitraum der Last</td><td class="n">{T2['start']} bis {T2['end']} Uhr ({d(T2['dur_min'], 1)} min, {T2['n_load']} Proben)</td></tr>
 <tr><td>Phase vor der Drosselung</td><td class="n">{d(T2['clamp_after_s'], 0)} s nach Lastbeginn ({T2['n_R']} Proben)</td></tr>
 <tr><td>Auslösende Probe (letzte ungedrosselte)</td><td class="n">CPU {d(T2['trig_T'], 2)} &deg;C, GPU {d(T2['trig_gpuT'], 0)} &deg;C, Paket {d(T2['trig_P'], 2)} W, Takt {d(T2['trig_freq'], 0)} MHz</td></tr>
 <tr><td>Drosselbeginn</td><td class="n">{T2['clamp_onset']} Uhr (Takt &lt; 2.000 MHz dauerhaft); Plimit-Treppe ab {T2['plimit_first']} Uhr bis Stufe {max(T2['plimit_vals'])}</td></tr>
-<tr><td>CPU-Takt nach Drosselung, Median / Minimum</td><td class="n">{d(T2['freq_med_post'], 0)} MHz / {d(T2['freq_min_post'], 0)} MHz</td></tr>
-<tr><td>Paketleistung nach Drosselung, Median / Minimum</td><td class="n">{d(T2['P_med_post'], 2)} W / {d(T2['P_min_post'], 0)} W</td></tr>
+<tr><td>CPU-Takt nach Drosselung bis Lastende, Median / Minimum</td><td class="n">{d(T2['freq_med_post'], 0)} MHz / {d(T2['freq_min_post'], 0)} MHz</td></tr>
+<tr><td>Paketleistung nach Drosselung bis Lastende, Median / Minimum</td><td class="n">{d(T2['P_med_post'], 2)} W / {d(T2['P_min_post'], 0)} W (Minimum = letzte Lastprobe beim Abschalten)</td></tr>
 <tr><td>CPU-Die-Temperatur, Maximum (Proben &gt; 100 &deg;C)</td><td class="n">{d(T2['T_die_max'], 2)} &deg;C ({T2['n_over_TjMAX']} Proben)</td></tr>
 <tr><td>GPU-Die-Temperatur, Maximum</td><td class="n">{d(T2['gpu_die_max'], 0)} &deg;C</td></tr>
 <tr><td>Lüfterdrehzahl, Median (Min-Max)</td><td class="n">{d(T2['fan_med'], 0)} U/min ({d(T2['fan_min'], 0)}-{d(T2['fan_max'], 0)})</td></tr>
@@ -122,7 +127,7 @@ pre {{ background:#f4f5f7; padding:10px 12px; border-radius:6px; font-size:12.5p
 <tr><th>Größe</th><th class="n">T1 (n = {T1['n_R']})</th><th class="n">T2, vor Drosselung (n = {T2['n_R']})</th></tr>
 <tr><td>R, Median (T<sub>amb</sub> = 22 &deg;C angenommen)</td><td class="n">{d(T1['R_pre_med'], 3)} K/W</td><td class="n">{d(T2['R_pre_med'], 3)} K/W</td></tr>
 <tr><td>R, Interquartilsabstand (p25-p75)</td><td class="n">{d(T1['R_pre_p25'], 3)} - {d(T1['R_pre_p75'], 3)} K/W</td><td class="n">{d(T2['R_pre_p25'], 3)} - {d(T2['R_pre_p75'], 3)} K/W</td></tr>
-<tr><td>R, letzte 5 min der Last (Robustheit)</td><td class="n">{d(T1['R_last5_med'], 3)} K/W</td><td class="n">{d(T2['R_last5_med'], 3)} K/W</td></tr>
+<tr><td>R, letzte 5 min der Last (Robustheit)</td><td class="n">{rlast(T1['R_last5_med'])}</td><td class="n">{rlast(T2['R_last5_med'])}</td></tr>
 <tr><td>R bei T<sub>amb</sub> = 18 / 20 / 24 / 26 &deg;C</td><td class="n">{d(T1['R_vs_Tamb']['18'], 2)} / {d(T1['R_vs_Tamb']['20'], 2)} / {d(T1['R_vs_Tamb']['24'], 2)} / {d(T1['R_vs_Tamb']['26'], 2)} K/W</td><td class="n">{d(T2['R_vs_Tamb']['18'], 2)} / {d(T2['R_vs_Tamb']['20'], 2)} / {d(T2['R_vs_Tamb']['24'], 2)} / {d(T2['R_vs_Tamb']['26'], 2)} K/W</td></tr>
 </table>
 <p><b>Annahmen, explizit:</b> (i) T<sub>amb</sub> = 22 &deg;C (nicht gemessen; Band 18-26 &deg;C abgedeckt, siehe Sensitivität). (ii) Die powermetrics-Paketleistung ist energiemodellbasiert<sup>[7]</sup>; absolute R-Werte gelten nur innerhalb dieser Messkette. (iii) Pro Probe wird ein quasi-stationärer Zustand angenommen (2-s-Raster; Die-Thermik ist schneller als der 2-s-Takt, der Kühlkörper träger).</p>
@@ -135,7 +140,7 @@ pre {{ background:#f4f5f7; padding:10px 12px; border-radius:6px; font-size:12.5p
 <h2>6. Zusammenfassung der Befunde</h2>
 <ul>
 <li><span class="tag tag-m">GEMESSEN</span> Unter reiner CPU-Last (40 W, unter TDP) liegt die Die-Temperatur 13 min bei 97-101 &deg;C, 24 Proben über TjMAX, Lüfter am Maximum (5.481 U/min).</li>
-<li><span class="tag tag-m">GEMESSEN</span> Bei CPU+GPU greift die Drosselung nach 48 s (Auslöser: 101 &deg;C CPU-Die), der Takt fällt auf 1.000-1.700 MHz, die Leistung auf 15-21 W.</li>
+<li><span class="tag tag-m">GEMESSEN</span> Bei CPU+GPU greift die Drosselung nach 48 s (Auslöser: 101 &deg;C CPU-Die); danach Takt dauerhaft &lt; 2.000 MHz (Plateau 1.000 MHz), Paketleistung von {d(T2['P_max'], 1)} W auf 9-16 W (Median bis Lastende {d(T2['P_med_post'], 2)} W), Last insgesamt {d(T2['dur_min'], 1)} min (bis {T2['end']} Uhr).</li>
 <li><span class="tag tag-m">GEMESSEN</span> PROCHOT wurde in keinem Test ausgelöst (0); die Drosselung läuft ausschließlich über die Plattformschicht (SMC-Plimit, Druckstufe Heavy).</li>
 <li><span class="tag tag-a">ABGELEITET</span> R = 1,89 K/W (IQR 1,77-1,93) liegt oberhalb der TDP-Obergrenze von 1,73 K/W, robust für jede Raumtemperatur von 18-26 &deg;C.</li>
 </ul>

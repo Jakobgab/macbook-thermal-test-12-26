@@ -5,7 +5,12 @@ D = json.load(open('samples.json'))
 def T(r): return datetime.fromisoformat(r['ts'])
 
 def load_window(rows):
-    flags = [(r.get('cores_act',0) > 90 or r.get('pkg_power',0) > 20) for r in rows]
+    # Last = Paketleistung > 8 W ODER Cores Active > 60 %.
+    # Begründung (Rohdaten 14.12.2026): Im gedrosselten Zustand (T2 nach 48 s) liegt das
+    # Plateau bei 9-16 W und 61-100 % Kernen; die alte Schwelle (> 20 W oder > 90 %)
+    # hat das Plateau abgeschnitten und Lastende falsch bei 11:20:58 statt 11:31:01 gesetzt.
+    # Idle-Pegel liegt bei P <= 4,1 W und Cores <= 51 % (Ausreißer 11:32:00), also sicher unter der Schwelle.
+    flags = [(r.get('pkg_power',0) > 8 or r.get('cores_act',0) > 60) for r in rows]
     idx = [i for i,f in enumerate(flags) if f]
     return idx[0], idx[-1]
 

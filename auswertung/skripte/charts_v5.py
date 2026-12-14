@@ -32,10 +32,14 @@ def T(r): return datetime.fromisoformat(r['ts'])
 
 def prep(name):
     rows = D[name]
-    idx = [i for i, r in enumerate(rows) if r.get('cores_act', 0) > 90 or r.get('pkg_power', 0) > 20]
+    # gleiches Lastfenster-Kriterium wie analyze_v5.py: P > 8 W oder Cores > 60 %
+    idx = [i for i, r in enumerate(rows) if r.get('pkg_power', 0) > 8 or r.get('cores_act', 0) > 60]
     load0 = T(rows[idx[0]])
     x = [(T(r) - load0).total_seconds() / 60 for r in rows]
-    return rows, x, load0, S[name]['dur_min']
+    # Lastende exakt aus dem Stats-Endzeitpunkt (nicht gerundete dur_min)
+    tend = datetime.fromisoformat(rows[0]['ts'][:11] + S[name]['end'])
+    xend = (tend - load0).total_seconds() / 60
+    return rows, x, load0, xend, S[name]['dur_min']
 
 def panel_label(ax, lab):
     ax.text(0.01, 0.97, lab, transform=ax.transAxes, va='top', ha='left', fontweight='bold', fontsize=9)
@@ -51,7 +55,7 @@ def ylim_padded(vals, ref_lo=None, floor=None):
     return bottom, hi + pad
 
 def fig_test(name, fname, suptitle):
-    rows, x, load0, dur = prep(name)
+    rows, x, load0, xend, dur = prep(name)
     temps = [r['cpu_die'] for r in rows] + ([r.get('gpu_die', 0) for r in rows] if name == 'T2' else [])
     freqs = [r['cpu_freq'] for r in rows]
     pows  = [r['pkg_power'] for r in rows]
@@ -86,15 +90,15 @@ def fig_test(name, fname, suptitle):
     axes[2].set_xlabel('Zeit seit Lastbeginn [min]')
     panel_label(axes[2], '(c)')
 
-    # Senkrechte: Lastbeginn und Lastende in allen Panels
+    # Senkrechte: Lastbeginn und Lastende in allen Panels (Lastende = letzte Probe mit P > 8 W oder Cores > 60 %)
     for ax in axes:
         ax.axvline(0, color=C_LINE, ls=':', lw=1.0)
-        ax.axvline(dur, color=C_LINE, ls=':', lw=1.0)
+        ax.axvline(xend, color=C_LINE, ls=':', lw=1.0)
         ax.xaxis.set_major_formatter(tick)
         ax.yaxis.set_major_formatter(tick)
     ytop = axes[0].get_ylim()[1]
     axes[0].text(0.15, ytop - 0.02 * (ytop - axes[0].get_ylim()[0]), 'Lastbeginn', fontsize=7.5, va='top', color='#444444')
-    axes[0].text(dur + 0.15, ytop - 0.02 * (ytop - axes[0].get_ylim()[0]), 'Lastende', fontsize=7.5, va='top', color='#444444')
+    axes[0].text(xend + 0.15, ytop - 0.02 * (ytop - axes[0].get_ylim()[0]), 'Lastende', fontsize=7.5, va='top', color='#444444')
 
     if name == 'T2':
         oc = S['T2']['clamp_after_s'] / 60
@@ -117,8 +121,9 @@ def fig_test(name, fname, suptitle):
     plt.close(fig)
     print('geschrieben:', fname)
 
-fig_test('T1', 'v5_fig1_t1.png', 'T1: reine CPU-Last, 15 min (Prime95 Small FFTs, Takt fixiert auf 2.300 MHz, Lüfter max.)')
-fig_test('T2', 'v5_fig2_t2.png', 'T2: CPU + GPU gleichzeitig (Prime95 + FurMark), 5,8 min')
+def dur_de(v): return f'{v:.1f}'.replace('.', ',')
+fig_test('T1', 'v5_fig1_t1.png', f'T1: reine CPU-Last, {dur_de(S["T1"]["dur_min"])} min (Prime95 Small FFTs, Takt fixiert auf 2.300 MHz, Lüfter max.)')
+fig_test('T2', 'v5_fig2_t2.png', f'T2: CPU + GPU gleichzeitig (Prime95 + FurMark), {dur_de(S["T2"]["dur_min"])} min')
 
 # --- Abb 3: R mit Unsicherheit ---
 fig, ax = plt.subplots(figsize=(6.7, 3.2))
