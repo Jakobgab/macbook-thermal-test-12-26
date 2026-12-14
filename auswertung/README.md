@@ -10,6 +10,7 @@ falsifizierbare Vorhersagen für den Repaste-Test, Abschnitt 10 = Limitationen.
 | Datei | Inhalt |
 |---|---|
 | `bericht.html` | Vollständiger Bericht, 3 Grafiken eingebettet (selbstständig lesbar) |
+| `bericht_kompakt.html` | Kompaktfassung für E-Mail-Anhang: nur die 3 Grafiken mit kurzer Einordnung, verlinkt auf den Vollbericht |
 | `2026-12-14_mac_T1_samples.csv` | Geparste Zeitreihe T1 (551 Messzyklen, 2-s-Raster) |
 | `2026-12-14_mac_T2_samples.csv` | Geparste Zeitreihe T2 (546 Messzyklen, 2-s-Raster) |
 | `skripte/` | Reproduktion: `parse.py`, `analyze_v5.py` (stats_v5.json), `charts_v5.py` (Abb. 1-3), `build_report_v5.py` |
