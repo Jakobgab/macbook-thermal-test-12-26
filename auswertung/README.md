@@ -18,9 +18,9 @@ falsifizierbare Vorhersagen fuer den Repaste-Test, Abschnitt 10 = Limitationen.
 
 - T1 (mprime Small FFTs, Takt fix 2.300 MHz, Luefter max): CPU-Die Median 97,96 C, Max 101,07 C,
   24 Proben ueber TjMAX, 13,0 min >= 97 C, Paketleistung Median 40,17 W, Luefter 5.481 U/min, 0 PROCHOT.
-- T2 (mprime + FurMark): Klemmung nach 48 s (Ausloeser 101,03 C CPU-Die / 87 C GPU-Die / 36,87 W),
+- T2 (mprime + FurMark): Drosselung nach 48 s (Ausloeser 101,03 C CPU-Die / 87 C GPU-Die / 36,87 W),
   danach Takt 1.000-1.700 MHz, Paket 15-21 W, GPU-Die max 95 C, 0 PROCHOT.
-- Abgeleitet: R = 1,891 K/W (IQR 1,767-1,926, T1 ungeklemmt) bzw. 1,624 K/W (T2 vor Klemmung);
+- Abgeleitet: R = 1,891 K/W (IQR 1,767-1,926, T1 ungedrosselt) bzw. 1,624 K/W (T2 vor Drosselung);
   Obergrenze aus der Intel-TDP-Definition: R_TDP = (100 - T_amb)/45 = 1,73 K/W bei T_amb = 22 C.
   R liegt fuer jede angenommene Raumtemperatur von 18-26 C oberhalb dieser Grenze.
   T_amb wurde nicht gemessen (Annahme 22 C, Sensitivitaet im Bericht Abschnitt 4).

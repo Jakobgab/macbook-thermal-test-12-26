@@ -30,7 +30,7 @@ for name in ('T1','T2'):
     full = [r for r in load if r.get('cores_act',0) > 97 and r.get('cpu_freq',0) > 2000]
     # Plimit-Beginn
     plim = [r for r in load if r.get('cpu_plim',0) > 0]
-    # R nur ungeklemmt (pre-clamp), P > 15 W
+    # R nur ungedrosselt (pre-clamp), P > 15 W
     R_pre = [(r['cpu_die'] - 22.0)/r['pkg_power'] for r in pre if r['pkg_power'] > 15]
     R_all = [(r['cpu_die'] - 22.0)/r['pkg_power'] for r in load if r['pkg_power'] > 15 and r['cpu_freq'] >= 2000]
     last5 = [r for r in load if (T(rows[i1])-T(r)).total_seconds() <= 300]

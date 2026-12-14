@@ -14,8 +14,8 @@ Reproduzierbare Thermo-Testbatterie zum Leistungskollaps des MacBook Pro 16,4 (i
 ## Kernaussagen (macOS, 14.12.2026)
 
 - **T1 (CPU-only):** Die-Temperatur Median 97,96 °C, Max 101,07 °C (24 Messpunkte über TjMAX), 13 min ≥ 97 °C, bei 40 W und Maximal-Lüftern. Abgeleiteter Wärmewiderstand R = 1,891 K/W (IQR 1,767-1,926), oberhalb der TDP-Obergrenze von 1,73 K/W (Intel-Definition), robust für Raumtemperatur 18-26 °C.
-- **T2 (CPU+GPU):** Klemmung nach 48 s (Auslöser: 101,03 °C CPU-Die / 87 °C GPU-Die / 36,87 W), danach SMC-Plimit-Treppe bis Stufe 38, Takt 2.300 → 1.000-1.700 MHz, Package 43,6 → 15-21 W, GPU-Die max 95 °C.
-- **0 PROCHOT** in beiden Tests, Klemmung läuft über die SMC-Plattform-Limit-Schicht: identische Signatur wie unter Windows. Treiber- und OS-Theorien sind damit widerlegt, die Ursache sitzt im Wärmepfad.
+- **T2 (CPU+GPU):** Drosselung nach 48 s (Auslöser: 101,03 °C CPU-Die / 87 °C GPU-Die / 36,87 W), danach SMC-Plimit-Treppe bis Stufe 38, Takt 2.300 → 1.000-1.700 MHz, Package 43,6 → 15-21 W, GPU-Die max 95 °C.
+- **0 PROCHOT** in beiden Tests, Drosselung läuft über die SMC-Plattform-Limit-Schicht: identische Signatur wie unter Windows. Treiber- und OS-Theorien sind damit widerlegt, die Ursache sitzt im Wärmepfad.
 
 Vergleichswerte sind belegt und im Bericht als solche gekennzeichnet: Intel-Spezifikation des i9-9880H (TjMAX/TDP), direkt publizierte Messwerte eines gesunden Vergleichsgeräts (AppleInsider), Fachliteratur zum Pump-out-Mechanismus, Honeywell-Datenblatt zu PTM7950 (Quellenverzeichnis im Bericht). Annahmen (z. B. Raumtemperatur) werden explizit mit Sensitivität ausgewiesen, nicht stillschweigend getroffen.
 

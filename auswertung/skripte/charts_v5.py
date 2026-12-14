@@ -74,7 +74,7 @@ def fig_test(name, fname, suptitle):
         oc = S['T2']['clamp_after_s']/60
         for ax in axes:
             ax.axvline(oc, color='#666666', ls='--', lw=0.9)
-        axes[1].text(oc+0.15, axes[1].get_ylim()[0]+100, 'Klemingsbeginn\n(Takt < 2.000 MHz)', fontsize=7.5, va='bottom', color='#444444')
+        axes[1].text(oc+0.15, axes[1].get_ylim()[0]+100, 'Drosselbeginn\n(Takt < 2.000 MHz)', fontsize=7.5, va='bottom', color='#444444')
     if name == 'T1':
         # Plimit-Beginn relativ zu Lastbeginn
         t_pl = datetime.fromisoformat(rows[0]['ts']).replace(hour=int(S['T1']['plimit_first'][:2]), minute=int(S['T1']['plimit_first'][3:5]), second=int(S['T1']['plimit_first'][6:8]))
@@ -93,7 +93,7 @@ fig_test('T2', 'v5_fig2_t2.png', 'T2: CPU + GPU gleichzeitig (Prime95 + FurMark)
 
 # --- Abb 3: R mit Unsicherheit ---
 fig, ax = plt.subplots(figsize=(6.7, 3.2))
-cats = ['T1 (ungeklemmt)\nn = 493', 'T2 (vor Klemmung)\nn = 24']
+cats = ['T1 (ungedrosselt)\nn = 493', 'T2 (vor Drosselung)\nn = 24']
 med = [S['T1']['R_pre_med'], S['T2']['R_pre_med']]
 p25 = [S['T1']['R_pre_p25'], S['T2']['R_pre_p25']]
 p75 = [S['T1']['R_pre_p75'], S['T2']['R_pre_p75']]
@@ -116,7 +116,7 @@ ax.set_ylabel('R = (T_Die − T_amb) / P_Paket [K/W]')
 ax.yaxis.set_major_formatter(tick)
 ax.set_xlim(-0.5, 1.5)
 ax.legend(loc='upper left')
-ax.set_title('Gemessener Wärmewiderstand R, nur ungeklemmte Phase (Tamb = 22 °C angenommen)', fontsize=9.5, fontweight='bold')
+ax.set_title('Gemessener Wärmewiderstand R, nur ungedrosselte Phase (Tamb = 22 °C angenommen)', fontsize=9.5, fontweight='bold')
 fig.tight_layout()
 fig.savefig('v5_fig3_r.png')
 plt.close(fig)

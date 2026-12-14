@@ -19,8 +19,8 @@ def ascii_safe(s):
 cap1 = ('Abbildung 1: T1, Zeitreihen der gemessenen Groessen. (a) CPU-Die-Temperatur mit TjMAX-Referenzlinie, '
         '(b) CPU-Takt mit Basistakt-Referenzlinie und Beginn der Plimit-Drosselung, (c) Paketleistung mit TDP-Referenzlinie. '
         'Gestrichelte Senkrechte: Lastbeginn bzw. Ereigniszeitpunkte. Rohdaten: 551 Proben, 2-s-Raster.')
-cap2 = ('Abbildung 2: T2, Zeitreihen der gemessenen Groessen. (a) CPU- und GPU-Die-Temperatur, (b) CPU-Takt mit Klemingsbeginn, '
-        '(c) Paketleistung. Senkrechte gestrichelte Linie in allen Panels: Klemingsbeginn nach ' + d(T2['clamp_after_s'], 0) + ' s. '
+cap2 = ('Abbildung 2: T2, Zeitreihen der gemessenen Groessen. (a) CPU- und GPU-Die-Temperatur, (b) CPU-Takt mit Drosselbeginn, '
+        '(c) Paketleistung. Senkrechte gestrichelte Linie in allen Panels: Drosselbeginn nach ' + d(T2['clamp_after_s'], 0) + ' s. '
         'Rohdaten: 546 Proben, 2-s-Raster.')
 cap3 = ('Abbildung 3: Abgeleiteter Waermewiderstand R. Punkte: Median; dunkle Fehlerbalken: Interquartilsabstand (p25-p75); '
         'helle Balken: Sensitivitaet auf die angenommene Umgebungstemperatur T_amb = 18-26 \u00b0C. Graues Band mit gestrichelter Linie: '
@@ -73,9 +73,11 @@ pre {{ background:#f4f5f7; padding:10px 12px; border-radius:6px; font-size:12.5p
 <tr><td>T1 (16,5 min)</td><td>Reine CPU-Last: Prime95, Small FFTs (letzte Version, Worker = Kerne)</td></tr>
 <tr><td>T2 (5,8 min)</td><td>CPU + GPU gleichzeitig: Prime95 Small FFTs + FurMark Burn-in</td></tr>
 <tr><td>Lastfenster (heuristisch)</td><td>Beginn/Ende der Last: erste/letzte Probe mit Cores Active &gt; 90 % oder Paketleistung &gt; 20 W</td></tr>
-<tr><td>Klemingsbeginn (heuristisch)</td><td>Erste Probe, ab der der CPU-Takt fuer mindestens 5 aufeinanderfolgende Proben &lt; 2.000 MHz bleibt</td></tr>
-<tr><td>Wärmewiderstand R</td><td>Pro Probe: R = (T<sub>Die</sub> &minus; T<sub>amb</sub>) / P<sub>Paket</sub>, nur ungeklemmte Proben mit P &gt; 15 W. T<sub>amb</sub> wurde <b>nicht gemessen</b>, sondern zu 22 &deg;C angenommen (Wert der Windows-Messungen am selben Tag); Sensitivitaet siehe Abschnitt 4</td></tr>
+<tr><td>Drosselbeginn (heuristisch)</td><td>Erste Probe, ab der der CPU-Takt fuer mindestens 5 aufeinanderfolgende Proben &lt; 2.000 MHz bleibt</td></tr>
+<tr><td>Wärmewiderstand R</td><td>Pro Probe: R = (T<sub>Die</sub> &minus; T<sub>amb</sub>) / P<sub>Paket</sub>, nur ungedrosselte Proben mit P &gt; 15 W. T<sub>amb</sub> wurde <b>nicht gemessen</b>, sondern zu 22 &deg;C angenommen (Wert der Windows-Messungen am selben Tag); Sensitivitaet siehe Abschnitt 4</td></tr>
 </table>
+
+<p class="sub"><b>Begriff:</b> „Drosselung" (engl. Throttling) = die Plattform senkt Takt und Leistungsbudget, damit Temperatur und Leistung innerhalb der Grenzen bleiben. Konkret hier: Power-Limit-Drosselung durch den SMC (sichtbar als CPU-Plimit und Druckstufe „Heavy"). Davon zu unterscheiden: PROCHOT, der Notfall-Throttle des Siliziums selbst bei TjMAX, in diesen Tests 0-mal ausgeloest.</p>
 
 <h2>3. Messergebnisse (roh, direkt aus den Logs)</h2>
 
@@ -101,11 +103,11 @@ pre {{ background:#f4f5f7; padding:10px 12px; border-radius:6px; font-size:12.5p
 <table>
 <tr><th>Gemessene Groesse (T2)</th><th class="n">Wert</th></tr>
 <tr><td>Zeitraum der Last</td><td class="n">{T2['start']} bis {T2['end']} Uhr ({T2['dur_min']} min, {T2['n_load']} Proben)</td></tr>
-<tr><td>Phase vor der Klemmung</td><td class="n">{d(T2['clamp_after_s'], 0)} s nach Lastbeginn ({T2['n_R']} Proben)</td></tr>
-<tr><td>Ausloesende Probe (letzte ungeklemmte)</td><td class="n">CPU {d(T2['trig_T'], 2)} &deg;C, GPU {d(T2['trig_gpuT'], 0)} &deg;C, Paket {d(T2['trig_P'], 2)} W, Takt {d(T2['trig_freq'], 0)} MHz</td></tr>
-<tr><td>Klemingsbeginn</td><td class="n">{T2['clamp_onset']} Uhr (Takt &lt; 2.000 MHz dauerhaft); Plimit-Treppe ab {T2['plimit_first']} Uhr bis Stufe {max(T2['plimit_vals'])}</td></tr>
-<tr><td>CPU-Takt nach Klemmung, Median / Minimum</td><td class="n">{d(T2['freq_med_post'], 0)} MHz / {d(T2['freq_min_post'], 0)} MHz</td></tr>
-<tr><td>Paketleistung nach Klemmung, Median / Minimum</td><td class="n">{d(T2['P_med_post'], 2)} W / {d(T2['P_min_post'], 0)} W</td></tr>
+<tr><td>Phase vor der Drosselung</td><td class="n">{d(T2['clamp_after_s'], 0)} s nach Lastbeginn ({T2['n_R']} Proben)</td></tr>
+<tr><td>Ausloesende Probe (letzte ungedrosselte)</td><td class="n">CPU {d(T2['trig_T'], 2)} &deg;C, GPU {d(T2['trig_gpuT'], 0)} &deg;C, Paket {d(T2['trig_P'], 2)} W, Takt {d(T2['trig_freq'], 0)} MHz</td></tr>
+<tr><td>Drosselbeginn</td><td class="n">{T2['clamp_onset']} Uhr (Takt &lt; 2.000 MHz dauerhaft); Plimit-Treppe ab {T2['plimit_first']} Uhr bis Stufe {max(T2['plimit_vals'])}</td></tr>
+<tr><td>CPU-Takt nach Drosselung, Median / Minimum</td><td class="n">{d(T2['freq_med_post'], 0)} MHz / {d(T2['freq_min_post'], 0)} MHz</td></tr>
+<tr><td>Paketleistung nach Drosselung, Median / Minimum</td><td class="n">{d(T2['P_med_post'], 2)} W / {d(T2['P_min_post'], 0)} W</td></tr>
 <tr><td>CPU-Die-Temperatur, Maximum (Proben &gt; 100 &deg;C)</td><td class="n">{d(T2['T_die_max'], 2)} &deg;C ({T2['n_over_TjMAX']} Proben)</td></tr>
 <tr><td>GPU-Die-Temperatur, Maximum</td><td class="n">{d(T2['gpu_die_max'], 0)} &deg;C</td></tr>
 <tr><td>Luefterdrehzahl, Median (Min-Max)</td><td class="n">{d(T2['fan_med'], 0)} U/min ({d(T2['fan_min'], 0)}-{d(T2['fan_max'], 0)})</td></tr>
@@ -114,10 +116,10 @@ pre {{ background:#f4f5f7; padding:10px 12px; border-radius:6px; font-size:12.5p
 </table>
 
 <h2>4. Abgeleitete Groesse: Wärmewiderstand R (mit allen Annahmen)</h2>
-<p><span class="tag tag-a">ABGELEITET</span>Definition pro Messprobe: R = (T<sub>Die</sub> &minus; T<sub>amb</sub>) / P<sub>Paket</sub> [K/W]. Berechnet nur fuer <b>unge­klemmte</b> Proben (T1: alle {T1['n_R']} Lastproben; T2: nur die {T2['n_R']} Proben vor der Klemmung, da danach die Leistung kuenstlich gesenkt wird und R dort keine Kuehleigenschaft mehr beschreibt). Proben mit P &le; 15 W ausgeschlossen.</p>
+<p><span class="tag tag-a">ABGELEITET</span>Definition pro Messprobe: R = (T<sub>Die</sub> &minus; T<sub>amb</sub>) / P<sub>Paket</sub> [K/W]. Berechnet nur fuer <b>ungedrosselte</b> Proben (T1: alle {T1['n_R']} Lastproben; T2: nur die {T2['n_R']} Proben vor der Drosselung, da danach die Leistung kuenstlich gesenkt wird und R dort keine Kuehleigenschaft mehr beschreibt). Proben mit P &le; 15 W ausgeschlossen.</p>
 {img('v5_fig3_r.png', cap3)}
 <table>
-<tr><th>Groesse</th><th class="n">T1 (n = {T1['n_R']})</th><th class="n">T2, vor Klemmung (n = {T2['n_R']})</th></tr>
+<tr><th>Groesse</th><th class="n">T1 (n = {T1['n_R']})</th><th class="n">T2, vor Drosselung (n = {T2['n_R']})</th></tr>
 <tr><td>R, Median (T<sub>amb</sub> = 22 &deg;C angenommen)</td><td class="n">{d(T1['R_pre_med'], 3)} K/W</td><td class="n">{d(T2['R_pre_med'], 3)} K/W</td></tr>
 <tr><td>R, Interquartilsabstand (p25-p75)</td><td class="n">{d(T1['R_pre_p25'], 3)} - {d(T1['R_pre_p75'], 3)} K/W</td><td class="n">{d(T2['R_pre_p25'], 3)} - {d(T2['R_pre_p75'], 3)} K/W</td></tr>
 <tr><td>R, letzte 5 min der Last (Robustheit)</td><td class="n">{d(T1['R_last5_med'], 3)} K/W</td><td class="n">{d(T2['R_last5_med'], 3)} K/W</td></tr>
@@ -132,7 +134,7 @@ pre {{ background:#f4f5f7; padding:10px 12px; border-radius:6px; font-size:12.5p
 <h2>6. Zusammenfassung der Befunde</h2>
 <ul>
 <li><span class="tag tag-m">GEMESSEN</span> Unter reiner CPU-Last (40 W, unter TDP) liegt die Die-Temperatur 13 min bei 97-101 &deg;C, 24 Proben ueber TjMAX, Luefter am Maximum (5.481 U/min).</li>
-<li><span class="tag tag-m">GEMESSEN</span> Bei CPU+GPU klemmen Plimit und Takt nach 48 s (Ausloeser: 101 &deg;C CPU-Die), der Takt faellt auf 1.000-1.700 MHz, die Leistung auf 15-21 W.</li>
+<li><span class="tag tag-m">GEMESSEN</span> Bei CPU+GPU greift die Drosselung nach 48 s (Ausloeser: 101 &deg;C CPU-Die), der Takt faellt auf 1.000-1.700 MHz, die Leistung auf 15-21 W.</li>
 <li><span class="tag tag-m">GEMESSEN</span> PROCHOT wurde in keinem Test ausgeloest (0); die Drosselung laeuft ausschliesslich ueber die Plattformschicht (SMC-Plimit, Druckstufe Heavy).</li>
 <li><span class="tag tag-a">ABGELEITET</span> R = 1,89 K/W (IQR 1,77-1,93) liegt oberhalb der TDP-Obergrenze von 1,73 K/W, robust fuer jede Raumtemperatur von 18-26 &deg;C.</li>
 </ul>
@@ -155,7 +157,7 @@ pre {{ background:#f4f5f7; padding:10px 12px; border-radius:6px; font-size:12.5p
 <table>
 <tr><th>Nr.</th><th>Vorhersage</th><th>Falsifiziert wenn</th></tr>
 <tr><td>P1</td><td>T1: Die-Temperatur bei 40 W &le; 91 &deg;C, d. h. R &le; 1,73 K/W (robust fuer T<sub>amb</sub> 18-26 &deg;C)</td><td>R bleibt &gt; 1,73 K/W</td></tr>
-<tr><td>P2</td><td>T2: keine Klemmung innerhalb von 5 min, Druckstufe hoechstens Moderate</td><td>Plimit greift wieder</td></tr>
+<tr><td>P2</td><td>T2: keine Drosselung innerhalb von 5 min, Druckstufe hoechstens Moderate</td><td>Plimit greift wieder</td></tr>
 <tr><td>P3</td><td>PROCHOT bleibt 0, T1-Dauertemperatur deutlich unter TjMAX</td><td>PROCHOT &gt; 0 oder T &gt; 100 &deg;C dauerhaft</td></tr>
 </table>
 
@@ -163,7 +165,7 @@ pre {{ background:#f4f5f7; padding:10px 12px; border-radius:6px; font-size:12.5p
 <ul>
 <li>T<sub>amb</sub> wurde nicht gemessen (Annahme 22 &deg;C, Sensitivitaet in Abschnitt 4 gezeigt; bei kuenftigem Test mit Thermometer erfassen).</li>
 <li>Paketleistung von powermetrics ist energiemodellbasiert; absolute R-Werte nur innerhalb derselben Messkette vergleichbar.</li>
-<li>n = 1 Geraet, je Szenario ein Lauf (keine Replikate); 2-s-Abtastrate; Lastfenster und Klemingsbeginn sind dokumentierte Heuristiken.</li>
+<li>n = 1 Geraet, je Szenario ein Lauf (keine Replikate); 2-s-Abtastrate; Lastfenster und Drosselbeginn sind dokumentierte Heuristiken.</li>
 <li>Cross-OS-Vergleich nur qualitativ (verschiedene Messketten).</li>
 <li>R ist ein Die-zu-Umgebungs-Widerstand auf 2-s-Probenbasis; der langsamere Kuehlkoerper-Anteil ist in der Dynamik der Zeitreihen sichtbar, nicht in R.</li>
 </ul>
